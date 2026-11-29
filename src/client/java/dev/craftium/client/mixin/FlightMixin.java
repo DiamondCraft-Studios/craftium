@@ -42,7 +42,11 @@ abstract class FlightMixin {
         if (!((Object) this instanceof LocalPlayer player)) return;
         var mc = Minecraft.getInstance();
         var o = ClientState.options;
-        if (!player.isCreative()
+        // With every flight setting at its default the game's own flight runs untouched, so a fresh install flies
+        // exactly as vanilla does: Craftium's flight below only takes over once one of them is changed.
+        boolean vanilla = o.flightMomentumLevel >= 1 && !o.cameraFlight && !o.stickyFlight;
+        if (vanilla
+                || !player.isCreative()
                 || !player.getAbilities().flying
                 || player.isPassenger()
                 || !CraftiumClient.supported()
