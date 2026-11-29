@@ -667,7 +667,7 @@ public final class Options {
     /**
      * How much the player keeps of their flight speed from one moment to the next, from 0 to 1. 100% (1) is the game's own flight, which is what it
      * starts as; 0% turns momentum off, so flying starts and stops at once. It is a new setting, so a momentum saved on the old scale (where 0 was
-     * the game's own flight) is not misread.
+     * the game's own flight) is not misread. At 100%, with Camera flight and Sticky flight off, Craftium leaves flying to the game entirely.
      */
     public double flightMomentumLevel = 1;
 

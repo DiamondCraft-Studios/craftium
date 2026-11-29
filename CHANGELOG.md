@@ -53,6 +53,9 @@ Changes since 1.6.0-beta.1.
 - Chunks that were loaded and saved without Craftium before this version already turned their missing blocks into air, and those cannot be recovered.
 - A world saved with Missing Blocks needs Craftium to be installed when it is opened again: without it, they are air as before.
 
+### Flight
+- Flying with Craftium freshly installed is the game's own flight again: up and down no longer go twice as fast, and you no longer keep drifting up or down after letting go. Craftium's flight (up and down as fast as forward, no drag differences between directions) only takes over once Flight momentum is below 100%, or Camera flight or Sticky flight is on.
+
 ## 1.6.0-beta.1
 
 Changes since 1.5.0-beta.1.
