@@ -292,7 +292,10 @@ public final class BuilderMode {
     public static boolean key(int key, int action, boolean control) {
         if (BuilderWidget.key(key, action)) return true;
         if (!available() || ClientCompat.screen(Minecraft.getInstance()) != null) return false;
-        if (key == GLFW.GLFW_KEY_0) {
+        var event = new net.minecraft.client.input.KeyEvent(key, 0, 0);
+        if (ClientCompat.matches(CraftiumClient.builderKey, event)) {
+            // Off, the builder steps aside when another mapping holds its key, so it never takes that key away.
+            if (!enabled && CraftiumClient.boundElsewhere(event)) return false;
             if (action == GLFW.GLFW_PRESS) enable();
             return true;
         }

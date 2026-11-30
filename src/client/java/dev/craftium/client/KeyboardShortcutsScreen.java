@@ -89,6 +89,7 @@ final class KeyboardShortcutsScreen extends CraftiumScreen {
             case TOOLS -> {
                 list.add(new Header("OPEN AND CLOSE"));
                 list.add(new KeyRow("Open or close the editor", CraftiumClient.editorKey));
+                list.add(new KeyRow("Turn on the builder", CraftiumClient.builderKey));
                 list.add(new KeyRow("Builder: context menu", CraftiumClient.contextKey));
                 list.add(new KeyRow("Swap", CraftiumClient.swapKey));
                 list.add(new KeyRow("Replace mode", CraftiumClient.replaceKey));

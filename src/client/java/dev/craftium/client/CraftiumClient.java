@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import org.lwjgl.glfw.GLFW;
 
 public final class CraftiumClient {
-    public static KeyMapping editorKey, contextKey, swapKey, replaceKey, replaceMaterialKey;
+    public static KeyMapping editorKey, contextKey, builderKey, swapKey, replaceKey, replaceMaterialKey;
     public static final java.util.Map<Tool, KeyMapping> toolKeys = new java.util.EnumMap<>(Tool.class);
     private long lastBuilder;
     private long breakingSince, tinkerAt;
@@ -50,6 +50,7 @@ public final class CraftiumClient {
                 Packets.Download.TYPE, payload -> Minecraft.getInstance().execute(() -> ClientAssets.receive(payload)));
         editorKey = ClientCompat.key("key.craftium.editor", GLFW.GLFW_KEY_RIGHT_SHIFT);
         contextKey = ClientCompat.key("key.craftium.context", GLFW.GLFW_KEY_LEFT_ALT);
+        builderKey = ClientCompat.key("key.craftium.builder", GLFW.GLFW_KEY_0);
         swapKey = ClientCompat.key("key.craftium.hotbar", GLFW.GLFW_KEY_UNKNOWN);
         replaceKey = ClientCompat.key("key.craftium.replace", GLFW.GLFW_KEY_R);
         replaceMaterialKey = ClientCompat.key("key.craftium.replace_material", GLFW.GLFW_KEY_UNKNOWN);
@@ -381,6 +382,7 @@ public final class CraftiumClient {
             else if (ClientCompat.screen(mc) == null) open(false);
         }
         while (contextKey.consumeClick()) {}
+        while (builderKey.consumeClick()) {} // read from the key press itself, in BuilderMode.key
         if (supported()) syncPlacement();
         preview(mc);
         if (ClientCompat.screen(mc) != null) return;
@@ -524,6 +526,31 @@ public final class CraftiumClient {
         send("builder_place", point(hit.getBlockPos()), normal(hit));
     }
 
+    /**
+     * Whether Craftium reads this mapping's key itself instead of through the game's key presses: the editor's tool keys,
+     * the builder's context key and the builder key. Where the game gives each key to only one mapping (1.21.1), these
+     * are kept out of that lookup, so they never take a key away from another mod.
+     */
+    public static boolean readDirectly(KeyMapping mapping) {
+        return mapping != null && (mapping == contextKey || mapping == builderKey || toolKeys.containsValue(mapping));
+    }
+
+    /** Whether a key mapping outside Craftium (the game's own or another mod's) is on this key. */
+    public static boolean boundElsewhere(net.minecraft.client.input.KeyEvent event) {
+        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings)
+            if (!mapping.getName().startsWith("key.craftium.") && ClientCompat.matches(mapping, event)) return true;
+        return false;
+    }
+
+    /**
+     * Whether an in-world shortcut on a plain key (no Ctrl, Shift or Alt) steps aside for another mapping on the same key.
+     * With the editor closed and the builder off, Craftium's shortcuts never take a key that another mod or the game
+     * uses; the player can move either one in the controls screen.
+     */
+    public static boolean yieldsKey(net.minecraft.client.input.KeyEvent event) {
+        return (event.modifiers() & 7) == 0 && boundElsewhere(event);
+    }
+
     public static boolean held(KeyMapping mapping) {
         if (mapping.isUnbound()) return false;
         var key = InputConstants.getKey(mapping.saveString());
@@ -549,6 +576,7 @@ public final class CraftiumClient {
                 || mc.player == null
                 || !mc.player.isCreative()
                 || !supported()) return false;
+        if (!BuilderMode.active() && yieldsKey(event)) return false;
         if (EntityShortcuts.ingame(event)) return true;
         // Outside the builder the undo and redo chords still reach what the builder made, and nothing else.
         if (!BuilderMode.active()) {
