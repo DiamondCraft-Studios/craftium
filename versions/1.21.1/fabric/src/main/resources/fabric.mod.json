@@ -12,7 +12,7 @@
     "main": ["dev.craftium.fabric.CraftiumFabric"],
     "client": ["dev.craftium.fabric.CraftiumFabricClient"]
   },
-  "mixins": ["craftium.mixins.json", {"config":"craftium.client.mixins.json","environment":"client"}],
+  "mixins": ["craftium.mixins.json", {"config":"craftium.client.mixins.json","environment":"client"}, {"config":"craftium.fabric.client.mixins.json","environment":"client"}],
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": "1.21.1",
