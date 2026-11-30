@@ -3,6 +3,7 @@
   "block.craftium.missing_block": "Missing Block",
   "key.craftium.editor": "Toggle editor",
   "key.craftium.context": "Hold for builder controls",
+  "key.craftium.builder": "Turn on the builder",
   "key.craftium.hotbar": "Swap hotbar with inventory row",
   "key.craftium.replace": "Toggle replace mode",
   "key.craftium.replace_material": "Toggle replace material",
